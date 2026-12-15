@@ -89,8 +89,10 @@ make server-aarch64le   # qcc -Vgcc_ntoaarch64le, for Raspberry Pi 5
 ## What is real, and what is not
 
 Real and tested here: the checker, its eight rules, the CLI, JSON
-output, CI exit codes, and the example/fixture sources. The test
-suite (10 tests) runs on the host:
+output, CI exit codes, and the example and fixture sources. The test
+suite has 50 tests and runs on the host. It covers every rule, the
+comment and string handling, directory scans, JSON output and the
+exit codes a CI job would see:
 
 ```sh
 python3 -m unittest discover -s tests -v
