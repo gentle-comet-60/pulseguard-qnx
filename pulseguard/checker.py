@@ -148,7 +148,9 @@ def check_source(path: str, text: str) -> list[Finding]:
 
     receives = _calls(code, "MsgReceive")
     # PG003: MsgReceive with no rcvid == 0 pulse check anywhere in file
-    if receives and not re.search(r"\brcvid\s*==\s*0\b|\b0\s*==\s*rcvid\b", code):
+    if receives and not re.search(
+            r"\brcvid\s*==\s*0\b|\b0\s*==\s*rcvid\b|!\s*rcvid\b"
+            r"|\brcvid\s*<=\s*0\b|\brcvid\s*<\s*1\b|\b0\s*>=\s*rcvid\b", code):
         add("PG003", "error", receives[0],
             "MsgReceive() result is never checked for rcvid == 0; "
             "a pulse would be treated as a client message")
@@ -172,6 +174,8 @@ def check_source(path: str, text: str) -> list[Finding]:
             in_condition = re.search(r"\b(if|while)\s*\([^)]*$", stmt)
             if in_condition:
                 continue
+            if re.search(r"\breturn\s*$", stmt):
+                continue  # handed to the caller, who owns the check
             if not assigned:
                 add("PG005", "warning", idx,
                     f"{fn}() return value is discarded; it returns {fail} on failure")
@@ -203,7 +207,8 @@ def check_source(path: str, text: str) -> list[Finding]:
             "prefer InterruptAttachEvent() unless a handler is required")
 
     # PG008: MsgReply/MsgError to a literal 0 rcvid (a pulse)
-    for m in re.finditer(r"\b(MsgReply|MsgError)\s*\(\s*0\s*[,)]", code):
+    for m in re.finditer(
+            r"\b(MsgReply|MsgError)\s*\(\s*(?:0[xX]0+|0+)[uUlL]*\s*[,)]", code):
         add("PG008", "error", m.start(),
             f"{m.group(1)}(0, ...) replies to a pulse; pulses have no sender to reply to")
 
